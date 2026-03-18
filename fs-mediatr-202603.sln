@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CqrsDemo.Api", "CqrsDemo.Api\CqrsDemo.Api.csproj", "{77EA9737-1549-A533-BC2D-154CC8C0B54D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CqrsDemo.BlazorApp", "CqrsDemo.BlazorApp\CqrsDemo.BlazorApp.csproj", "{D94A42A9-2820-F839-39C3-72808D975E6F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{77EA9737-1549-A533-BC2D-154CC8C0B54D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{77EA9737-1549-A533-BC2D-154CC8C0B54D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{77EA9737-1549-A533-BC2D-154CC8C0B54D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{77EA9737-1549-A533-BC2D-154CC8C0B54D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D94A42A9-2820-F839-39C3-72808D975E6F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D94A42A9-2820-F839-39C3-72808D975E6F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D94A42A9-2820-F839-39C3-72808D975E6F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D94A42A9-2820-F839-39C3-72808D975E6F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F40C49B0-4FD6-4165-AE02-2A8DA1BC3277}
+	EndGlobalSection
+EndGlobal

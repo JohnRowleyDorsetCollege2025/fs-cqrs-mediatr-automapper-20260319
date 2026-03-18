@@ -1,0 +1,6 @@
+@CqrsDemo.Api_HostAddress = http://localhost:5186
+
+GET {{CqrsDemo.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

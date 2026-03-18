@@ -1,0 +1,48 @@
+@page "/"
+
+<PageTitle>CQRS Demo</PageTitle>
+
+<h1>CQRS with MediatR — Tutorial Project</h1>
+
+<p class="lead mt-3">
+    This application demonstrates the <strong>Command Query Responsibility Segregation (CQRS)</strong>
+    pattern using the <strong>MediatR</strong> library in an ASP.NET Core Web API backend,
+    consumed by a <strong>Blazor Interactive Server</strong> frontend.
+</p>
+
+<hr />
+
+<div class="row mt-4">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100 border-primary">
+            <div class="card-header bg-primary text-white">CQRS</div>
+            <div class="card-body">
+                <p>Commands mutate state; Queries read state. Keeping them separate makes each handler
+                small, focused, and independently testable.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100 border-success">
+            <div class="card-header bg-success text-white">MediatR</div>
+            <div class="card-body">
+                <p>MediatR decouples the <em>sender</em> (controller) from the <em>handler</em> (logic).
+                The controller only calls <code>sender.Send(command)</code> — it never knows which
+                class handles it.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100 border-warning">
+            <div class="card-header bg-warning">AutoMapper + Caching</div>
+            <div class="card-body">
+                <p>AutoMapper converts domain entities to DTOs without manual property copying.
+                <code>IMemoryCache</code> caches query results and is invalidated by write commands.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="/products" class="btn btn-primary btn-lg">Browse Products &rarr;</a>
+</div>

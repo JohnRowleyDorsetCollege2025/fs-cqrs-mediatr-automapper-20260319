@@ -1,0 +1,123 @@
+@page "/products/{Id:int}/edit"
+@rendermode InteractiveServer
+@inject ProductApiService ApiService
+@inject NavigationManager Nav
+
+<PageTitle>Edit Product</PageTitle>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (request is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Edit: @originalName</h1>
+        <div>
+            <a href="/products/@Id" class="btn btn-outline-secondary me-2">Cancel</a>
+            <a href="/products" class="btn btn-outline-secondary">Back to list</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <EditForm Model="request" OnValidSubmit="HandleValidSubmit" FormName="EditProduct">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger" />
+
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <InputText class="form-control" @bind-Value="request.Name" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <InputTextArea class="form-control" rows="3" @bind-Value="request.Description" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Price ($)</label>
+                        <InputNumber class="form-control" @bind-Value="request.Price" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Stock Quantity</label>
+                        <InputNumber class="form-control" @bind-Value="request.StockQuantity" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Category</label>
+                        <InputSelect class="form-select" @bind-Value="request.Category">
+                            @foreach (var cat in Categories)
+                            {
+                                <option value="@cat">@cat</option>
+                            }
+                        </InputSelect>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" disabled="@isSaving">
+                    @(isSaving ? "Saving..." : "Save Changes")
+                </button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private UpdateProductRequest? request;
+    private string? originalName;
+    private bool isSaving;
+    private string? errorMessage;
+
+    private static readonly string[] Categories =
+        ["Electronics", "Furniture", "Clothing", "Books", "Tools", "Other"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var product = await ApiService.GetByIdAsync(Id);
+
+        if (product is null)
+        {
+            errorMessage = $"Product with ID {Id} was not found.";
+            return;
+        }
+
+        originalName = product.Name;
+
+        // Pre-populate the form with the current values.
+        request = new UpdateProductRequest
+        {
+            Name          = product.Name,
+            Description   = product.Description,
+            Price         = product.Price,
+            StockQuantity = product.StockQuantity,
+            Category      = product.Category
+        };
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (request is null) return;
+
+        isSaving = true;
+        errorMessage = null;
+
+        try
+        {
+            await ApiService.UpdateAsync(Id, request);
+            Nav.NavigateTo($"/products/{Id}");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to update product: {ex.Message}";
+            isSaving = false;
+        }
+    }
+}

@@ -1,0 +1,147 @@
+@page "/products"
+@rendermode InteractiveServer
+@inject ProductApiService ApiService
+@inject NavigationManager Nav
+
+<PageTitle>Products</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Products</h1>
+    <a href="/products/create" class="btn btn-primary">+ New Product</a>
+</div>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (products is null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (!products.Any())
+{
+    <div class="alert alert-info">No products found.</div>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in products)
+            {
+                <tr>
+                    <td>@product.Name</td>
+                    <td><span class="badge bg-secondary">@product.Category</span></td>
+                    <td>@product.Price.ToString("C")</td>
+                    <td>
+                        @if (product.StockQuantity == 0)
+                        {
+                            <span class="badge bg-danger">Out of stock</span>
+                        }
+                        else if (product.StockQuantity < 5)
+                        {
+                            <span class="badge bg-warning text-dark">@product.StockQuantity low</span>
+                        }
+                        else
+                        {
+                            <span>@product.StockQuantity</span>
+                        }
+                    </td>
+                    <td>@product.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                    <td>
+                        <a href="/products/@product.Id" class="btn btn-sm btn-outline-primary me-1">View</a>
+                        <a href="/products/@product.Id/edit" class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+                        <button class="btn btn-sm btn-outline-danger"
+                                @onclick="() => ConfirmDelete(product.Id, product.Name)">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@* Simple inline confirmation dialog *@
+@if (deleteTargetId is not null)
+{
+    <div class="modal d-block" tabindex="-1" style="background:rgba(0,0,0,.5)">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete <strong>@deleteTargetName</strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CancelDelete">Cancel</button>
+                    <button class="btn btn-danger" @onclick="ExecuteDelete">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<ProductDto>? products;
+    private string? errorMessage;
+    private int? deleteTargetId;
+    private string? deleteTargetName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProductsAsync();
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        try
+        {
+            products = await ApiService.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to load products: {ex.Message}";
+        }
+    }
+
+    private void ConfirmDelete(int id, string name)
+    {
+        deleteTargetId = id;
+        deleteTargetName = name;
+    }
+
+    private void CancelDelete()
+    {
+        deleteTargetId = null;
+        deleteTargetName = null;
+    }
+
+    private async Task ExecuteDelete()
+    {
+        if (deleteTargetId is null) return;
+
+        try
+        {
+            await ApiService.DeleteAsync(deleteTargetId.Value);
+            deleteTargetId = null;
+            deleteTargetName = null;
+            await LoadProductsAsync(); // Refresh the list
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Delete failed: {ex.Message}";
+        }
+    }
+}

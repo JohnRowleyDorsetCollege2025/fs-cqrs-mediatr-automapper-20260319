@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CqrsDemo.Api/CqrsDemo.Api.csproj" />
+  <Project Path="CqrsDemo.BlazorApp/CqrsDemo.BlazorApp.csproj" />
+</Solution>

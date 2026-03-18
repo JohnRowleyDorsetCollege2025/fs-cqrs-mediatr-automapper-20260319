@@ -1,0 +1,90 @@
+@page "/products/create"
+@rendermode InteractiveServer
+@inject ProductApiService ApiService
+@inject NavigationManager Nav
+
+<PageTitle>New Product</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>New Product</h1>
+    <a href="/products" class="btn btn-outline-secondary">Back to list</a>
+</div>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="card">
+    <div class="card-body">
+        @* EditForm uses the built-in Blazor form handling.
+           The model is bound two-way so every keystroke updates the C# object. *@
+        <EditForm Model="request" OnValidSubmit="HandleValidSubmit" FormName="CreateProduct">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <InputText class="form-control" @bind-Value="request.Name" placeholder="Product name" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <InputTextArea class="form-control" rows="3" @bind-Value="request.Description"
+                               placeholder="Brief description" />
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Price ($)</label>
+                    <InputNumber class="form-control" @bind-Value="request.Price" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Stock Quantity</label>
+                    <InputNumber class="form-control" @bind-Value="request.StockQuantity" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Category</label>
+                    <InputSelect class="form-select" @bind-Value="request.Category">
+                        <option value="">-- Select --</option>
+                        @foreach (var cat in Categories)
+                        {
+                            <option value="@cat">@cat</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" disabled="@isSaving">
+                @(isSaving ? "Saving..." : "Create Product")
+            </button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private readonly CreateProductRequest request = new();
+    private bool isSaving;
+    private string? errorMessage;
+
+    private static readonly string[] Categories =
+        ["Electronics", "Furniture", "Clothing", "Books", "Tools", "Other"];
+
+    private async Task HandleValidSubmit()
+    {
+        isSaving = true;
+        errorMessage = null;
+
+        try
+        {
+            var created = await ApiService.CreateAsync(request);
+            // Navigate to the detail page of the newly created product.
+            Nav.NavigateTo($"/products/{created!.Id}");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to create product: {ex.Message}";
+            isSaving = false;
+        }
+    }
+}
