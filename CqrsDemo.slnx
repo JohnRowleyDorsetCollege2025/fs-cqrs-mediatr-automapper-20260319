@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="CqrsDemo.Api/CqrsDemo.Api.csproj" />
   <Project Path="CqrsDemo.BlazorApp/CqrsDemo.BlazorApp.csproj" />
-  <Project Path="CQRS.Tests/CQRS.Tests.csproj" />
+  <Project Path="CQRS.Tests/CQRS.Tests.csproj">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
 </Solution>
